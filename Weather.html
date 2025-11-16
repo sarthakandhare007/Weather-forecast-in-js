@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weather App</title>
+
+  <style>
+    body {
+      background: #e3f2fd;
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 350px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    input {
+      width: 90%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 95%;
+      padding: 12px;
+      background: #2196f3;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    button:hover {
+      background: #0d8bf2;
+    }
+
+    .result {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+
+    .temp {
+      font-size: 35px;
+      font-weight: bold;
+    }
+  </style>
+
+</head>
+<body>
+
+  <div class="container">
+    <h2>Weather App</h2>
+
+    <input type="text" id="cityInput" placeholder="Enter City Name" />
+
+    <button onclick="getWeather()">Get Weather</button>
+
+    <div id="result" class="result"></div>
+  </div>
+
+
+  <script>
+    async function getWeather() {
+      let city = document.getElementById("cityInput").value;
+      let result = document.getElementById("result");
+
+      if (city === "") {
+        result.innerHTML = "Please enter a city!";
+        return;
+      }
+
+      const apiKey = "YOUR_API_KEY";  // ← replace with your API key
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+      try {
+        let response = await fetch(url);
+        let data = await response.json();
+
+        if (data.cod === "404") {
+          result.innerHTML = "City not found!";
+          return;
+        }
+
+        let temp = data.main.temp;
+        let humidity = data.main.humidity;
+        let wind = data.wind.speed;
+        let weather = data.weather[0].description;
+
+        result.innerHTML = `
+          <p class="temp">${temp}°C</p>
+          <p><b>Condition:</b> ${weather}</p>
+          <p><b>Humidity:</b> ${humidity}%</p>
+          <p><b>Wind Speed:</b> ${wind} km/h</p>
+        `;
+      }
+      catch (error) {
+        result.innerHTML = "Error fetching data";
+      }
+    }
+  </script>
+
+</body>
+</html>
